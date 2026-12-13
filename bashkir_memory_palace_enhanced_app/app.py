@@ -54,13 +54,33 @@ AUDIO_CACHE_DIR = Path(__file__).parent / "audio_cache"
 AUDIO_CACHE_DIR.mkdir(exist_ok=True)
 
 
+# Clips recorded once with Meta's MMS Bashkir voice (facebook/mms-tts-bak), which says every
+# Bashkir letter (ә ө ү ҙ ҫ һ ҡ ғ ң). Made by tools/bashkir_voice/make_audio_bak.py in the Basqort repo.
+MMS_AUDIO_DIR = Path(__file__).parent / "audio_bak"
+
+
+def mms_clip(text: str):
+    """The recorded Bashkir clip for this text, or None. Same key as the recorder:
+    md5 of the text with spaces tidied and a trailing English gloss like "(country)" removed."""
+    import re
+    import unicodedata
+    t = unicodedata.normalize("NFC", " ".join(str(text).split()))
+    t = re.sub(r"\s*\([^)]*[A-Za-z][^)]*\)\s*$", "", t).strip(" -–—:;,")
+    f = MMS_AUDIO_DIR / f"{hashlib.md5(t.encode('utf-8')).hexdigest()}.mp3"
+    return f.read_bytes() if f.exists() else None
+
+
 def generate_audio_with_retry(text: str, slow: bool = True, language: str = 'ru') -> bytes:
     """
-    Generate audio for Bashkir text with retry logic and caching.
+    Audio for Bashkir text: the recorded Bashkir voice when there is a clip,
+    otherwise gTTS (a Russian voice, an approximation) with retry logic and caching.
 
     Uses exponential backoff: 2s, 4s, 8s, 16s delays between retries.
     Returns audio bytes or None if generation fails.
     """
+    clip = mms_clip(text)
+    if clip:
+        return clip
     if not AUDIO_AVAILABLE:
         return None
 
@@ -100,6 +120,11 @@ def generate_audio_with_retry(text: str, slow: bool = True, language: str = 'ru'
 
 def play_audio(text: str, slow: bool = True, language: str = 'ru'):
     """Generate and play audio for Bashkir text with caching and retry logic."""
+    clip = mms_clip(text)
+    if clip:
+        st.audio(clip, format='audio/mp3')
+        st.caption("🎙️ Bashkir voice (Meta MMS)")
+        return
     if not AUDIO_AVAILABLE:
         st.warning("🔇 Audio unavailable. Install with: `pip install gTTS`")
         return

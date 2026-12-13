@@ -17,6 +17,15 @@ The Bashkir Memory Palace Enhanced Edition combines the traditional memory palac
 - **Translation Services**: Real-time translation capabilities
 - **Audio Analysis**: Detailed audio property analysis
 
+## Bashkir voice
+
+Words and sentences play a clip recorded with **Meta's MMS Bashkir voice** when one exists in
+`audio_bak/` (the player then says "🎙️ Bashkir voice (Meta MMS)"). That voice says every Bashkir
+letter, ә ө ү ҙ ҫ һ ҡ ғ ң, which the old gTTS Russian voice could not. Text without a clip still
+falls back to gTTS. The clips are made once by `tools/bashkir_voice/make_audio_bak.py` in the
+[Basqort](https://github.com/MasonMorr19/Basqort) repo, which also writes `audio_bak/letters.html`
+to check each letter by ear. Model licence: CC BY-NC 4.0 (study use).
+
 ## Installation
 
 1. Clone the repository

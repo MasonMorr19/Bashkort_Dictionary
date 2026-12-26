@@ -41,6 +41,64 @@ VALID_THEMES = {
 # ── Data models ─────────────────────────────────────────────────────────────
 
 @dataclass
+class Sentence:
+    """A Bashkir example sentence tied to a memory palace station."""
+    bashkir: str
+    english: str
+    phonetic: str = ""
+    pattern: str = ""
+    grammar_note: str = ""
+
+    def to_dict(self) -> Dict:
+        return {
+            "bashkir": self.bashkir,
+            "english": self.english,
+            "phonetic": self.phonetic,
+            "pattern": self.pattern,
+            "grammar_note": self.grammar_note,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict) -> "Sentence":
+        return cls(
+            bashkir=data["bashkir"],
+            english=data["english"],
+            phonetic=data.get("phonetic", ""),
+            pattern=data.get("pattern", ""),
+            grammar_note=data.get("grammar_note", ""),
+        )
+
+
+@dataclass
+class Proverb:
+    """A Bashkir proverb (мәҡәл) tied to a memory palace station."""
+    bashkir: str
+    english: str
+    russian: str = ""
+    phonetic: str = ""
+    theme: str = ""
+
+    def to_dict(self) -> Dict:
+        return {
+            "bashkir": self.bashkir,
+            "english": self.english,
+            "russian": self.russian,
+            "phonetic": self.phonetic,
+            "theme": self.theme,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict) -> "Proverb":
+        return cls(
+            bashkir=data["bashkir"],
+            english=data["english"],
+            russian=data.get("russian", ""),
+            phonetic=data.get("phonetic", ""),
+            theme=data.get("theme", ""),
+        )
+
+
+@dataclass
 class VocabularyWord:
     """A Bashkir vocabulary word attached to a memory palace station."""
     bashkir: str
@@ -152,6 +210,8 @@ class Station:
     mnemonic_scene: str = ""
     parent_station_id: Optional[str] = None
     vocabulary_words: List[VocabularyWord] = field(default_factory=list)
+    sentences: List[Sentence] = field(default_factory=list)
+    proverbs: List[Proverb] = field(default_factory=list)
     knightlab_slide: Optional[KnightLabSlide] = None
     zoom_level: int = 15
     name_ru: str = ""
@@ -220,6 +280,8 @@ class Station:
             "mnemonic_scene": self.mnemonic_scene,
             "parent_station_id": self.parent_station_id,
             "vocabulary_words": [w.to_dict() for w in self.vocabulary_words],
+            "sentences": [s.to_dict() for s in self.sentences],
+            "proverbs": [p.to_dict() for p in self.proverbs],
             "knightlab_slide": self.knightlab_slide.to_dict() if self.knightlab_slide else None,
         }
         if self.layer == "belaya_river":
@@ -238,6 +300,8 @@ class Station:
     @classmethod
     def from_dict(cls, data: Dict) -> "Station":
         vocab = [VocabularyWord.from_dict(w) for w in data.get("vocabulary_words", [])]
+        sents = [Sentence.from_dict(s) for s in data.get("sentences", [])]
+        provs = [Proverb.from_dict(p) for p in data.get("proverbs", [])]
         kl = data.get("knightlab_slide")
         knightlab = None
         if kl:
@@ -265,6 +329,8 @@ class Station:
             mnemonic_scene=data.get("mnemonic_scene", ""),
             parent_station_id=data.get("parent_station_id"),
             vocabulary_words=vocab,
+            sentences=sents,
+            proverbs=provs,
             knightlab_slide=knightlab,
             peg_num=data.get("peg_num", ""),
             peg_word=data.get("peg_word", ""),
@@ -741,6 +807,20 @@ def _v(bashkir: str, trans: str, russian: str, english: str,
     )
 
 
+def _s(bashkir: str, english: str, phonetic: str = "",
+       pattern: str = "", grammar_note: str = "") -> Sentence:
+    """Shorthand factory for Sentence."""
+    return Sentence(bashkir=bashkir, english=english, phonetic=phonetic,
+                    pattern=pattern, grammar_note=grammar_note)
+
+
+def _p(bashkir: str, english: str, russian: str = "",
+       phonetic: str = "", theme: str = "") -> Proverb:
+    """Shorthand factory for Proverb."""
+    return Proverb(bashkir=bashkir, english=english, russian=russian,
+                   phonetic=phonetic, theme=theme)
+
+
 def _build_default_palace() -> MemoryPalaceUfa:
     """Construct the pre-populated palace with both layers and all vocabulary."""
 
@@ -784,6 +864,17 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("батыр", "batır", "герой", "hero", "Epic tradition — Ural Batyr"),
             _v("ирек", "irek", "свобода", "freedom", "Chose death over captivity"),
             _v("ғәилә", "ğäilä", "семья", "family", "Seven sisters = one family", verified=False),
+            _v("Хомай", "Xomay", "Хумай", "Humai (swan maiden)", "Daughter of Samrau, wife of Ural-batyr"),
+            _v("әкиәт", "äkiät", "сказка", "fairy tale", "Stories told at the fountain"),
+            _v("риүәйәт", "riüäyät", "легенда", "legend", "The legend of seven sisters"),
+            _v("йылға", "yılğa", "река", "river", "The Belaya below the fountain"),
+            _v("нур", "nur", "свет", "light", "The light of the stars they became"),
+        ],
+        sentences=[
+            _s("Йылға матур", "The river is beautiful",
+               "yıl-GA ma-TUR", "X is beautiful", "No verb needed in equative sentences"),
+            _s("Ете ҡыҙ — йондоҙ", "Seven girls are stars",
+               "ye-TE qız — yon-DOZ", "X is Y"),
         ],
     ))
 
@@ -857,6 +948,19 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("ауҡат", "awqat", "пища", "meal", "General word for nourishment", verified=False),
             _v("ҡунаҡ", "qunaq", "гость", "guest", "The guest is sacred", verified=False),
             _v("ураҙа", "uraźa", "ураза/пост", "Ramadan fast", "The fast that iftar breaks"),
+            _v("яратам", "yaratam", "люблю", "I love", "Мин бал яратам — first sentence"),
+            _v("яҡшы", "yaqşı", "хороший", "good", "Бал яҡшы — honey is good"),
+            _v("сабантуй", "sabantuy", "сабантуй", "Sabantuy (summer festival)", "Food festival celebration"),
+        ],
+        sentences=[
+            _s("Мин бал яратам", "I love honey",
+               "min BAL ya-ra-TAM", "I love X", "SOV order: verb at end"),
+            _s("Бал яҡшы", "Honey is good",
+               "BAL yaq-SHI", "X is good", "No verb in equative sentences"),
+            _s("Бурзян балы — иң яҡшы бал", "Burzyan honey is the best honey",
+               "bur-ZYAN ba-LI — ing yaq-SHI BAL", "X is the best Y", "Superlative: иң + adjective"),
+            _s("Мин сәй яратам", "I love tea",
+               "min SAY ya-ra-TAM", "I love X"),
         ],
     ))
 
@@ -903,6 +1007,9 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("артист", "artist", "артист", "artist", "Miras troupe posed for fountain"),
             _v("сәхнә", "säxnä", "сцена", "stage", "Where legends come alive", verified=False),
             _v("күңел", "küŋel", "душа/настроение", "soul/mood", "What music reaches", verified=False),
+            _v("Урал-батыр", "Ural-batır", "Урал-Батыр", "Ural-Batyr (epic hero)", "Founding myth performed here"),
+            _v("кубаир", "kubair", "кубаир", "kubair (epic recitation)", "Oral epic tradition", verified=False),
+            _v("сәсән", "säsän", "сэсэн", "sesen (bard/storyteller)", "Keeper of oral tradition", verified=False),
         ],
     ))
 
@@ -940,6 +1047,10 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("яңы", "yaŋı", "новый", "new", "Kuznetsov's new beginning", verified=False),
             _v("көс", "kös", "сила", "strength/force", "Power of the team", verified=False),
         ],
+        sentences=[
+            _s("Был уйын яҡшы", "This game is good",
+               "BIL u-YIN yaq-SHI", "X is good"),
+        ],
     ))
 
     # ── Station 3: Salavat Yulaev Monument ─────────────────────────────
@@ -975,6 +1086,19 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("ҡыйыулыҡ", "qıyıwlıq", "смелость", "courage/bravery", "The defining trait", verified=False),
             _v("шағир", "şağir", "поэт", "poet", "Salavat was also a poet"),
             _v("тау", "taw", "гора", "mountain", "The Urals he defended"),
+            _v("мираҫ", "miraś", "наследие", "legacy", "His legacy lives in the mountains"),
+            _v("мәхәббәт", "mäxäbbät", "любовь", "love", "Love defeats Kahkaha in the epic"),
+            _v("йән", "yän", "душа", "soul", "The soul of a hero lives forever"),
+        ],
+        sentences=[
+            _s("Мин тауҙы күрәм", "I see the mountain",
+               "min tau-ZI kü-RAM", "I see X", "Accusative case: -ды/-ҙы for direct object"),
+            _s("Тау матур", "The mountain is beautiful",
+               "TAU ma-TUR", "X is beautiful"),
+        ],
+        proverbs=[
+            _p("Батыр үлмәй, аты ҡала", "A hero doesn't die, his name remains",
+               "Герой не умирает, имя остаётся", "ba-TIR ul-MAY, a-TI qa-LA", "heroism"),
         ],
     ))
 
@@ -1012,6 +1136,16 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("ҡомартҡы", "qomartqı", "экспонат", "exhibit/artifact", "Each object tells a story", verified=False),
             _v("Ибн Фаҙлан", "Ibn Faźlan", "Ибн Фадлан", "Ibn Fadlan", "First to write about Bashkirs, 922 AD"),
             _v("башҡорт", "başqort", "башкир", "Bashkir", "'Wolf-leader' or 'bee head'"),
+            _v("мәктәп", "mäktäp", "школа", "school", "Language taught in schools — or not"),
+            _v("уҡытыусы", "uqıtıwsı", "учитель", "teacher", "Teachers of Bashkir language"),
+            _v("грамматика", "grammatika", "грамматика", "grammar", "Six cases, vowel harmony, SOV"),
+        ],
+        sentences=[
+            _s("Башҡорт теле — ул киләсәктең асылы",
+               "The Bashkir language is the essence of the future",
+               "bash-QORT te-LE — ul ki-la-sak-TENG a-sı-LI",
+               "X language is the essence of Y",
+               "Genitive case: -ның/-нең shows possession"),
         ],
     ))
 
@@ -1042,6 +1176,10 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("тимер", "timer", "железо", "iron", "Iron Age artifacts"),
             _v("ҡурай", "quray", "курай", "quray", "Traditional instruments"),
             _v("бөркөт", "börkot", "орёл", "eagle", "Eagle on Bashkir coat of arms"),
+            _v("Шүлгәнташ", "Şülgäntaş", "Шульганташ", "Shulgan-Tash (cave)", "14,000-year-old cave paintings"),
+            _v("Аҡбуҙат", "Aqbuzat", "Акбузат", "Akbuzat (winged horse)", "Mythical steed of Ural-batyr"),
+            _v("баба", "baba", "дед/предок", "grandfather/ancestor", "Ancestors who made these artifacts"),
+            _v("рух", "rux", "дух", "spirit", "Spirit preserved in artifacts"),
         ],
     ))
 
@@ -1078,6 +1216,8 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("нур", "nur", "свет", "light", "Divine light", verified=False),
             _v("ләлә", "lälä", "тюльпан", "tulip", "Tulip-shaped minarets"),
             _v("ғибәҙәт", "ğibäźät", "поклонение", "worship", "Act of worship", verified=False),
+            _v("Тәңре", "Täŋre", "Тенгри", "Tengri (sky god)", "Pre-Islamic Turkic sky deity"),
+            _v("мәсет", "mäset", "мечеть", "mosque", "Sacred architecture", verified=False),
         ],
     ))
 
@@ -1113,6 +1253,13 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("Рәсәй", "Räsäy", "Россия", "Russia", "Bashkir name for Russia"),
             _v("Ағиҙел", "Ağiźel", "Белая", "Belaya River", "River below — boundary and lifeline"),
             _v("ваҡыт", "waqıt", "время", "time", "Time has reframed this 'friendship'", verified=False),
+            _v("конституция", "konstitutsiya", "конституция", "constitution", "The legal foundation"),
+            _v("бәйсезлек", "bäyseźlek", "независимость", "independence", "What activists seek"),
+            _v("ватандаш", "watandaş", "гражданин", "citizen", "Citizens of the republic"),
+        ],
+        proverbs=[
+            _p("Ағас тамырынан ныҡлы", "A tree is strong from its roots",
+               "Дерево крепко корнями", "a-GAS ta-mı-rı-NAN nıq-LI", "identity"),
         ],
     ))
 
@@ -1144,6 +1291,18 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("һүҙ", "hüź", "слово", "word", "Alsynov jailed for his words"),
             _v("сәйәсәт", "säyäsät", "политика", "politics", "Arena of power", verified=False),
             _v("мәғлүмәт", "mäğlümät", "информация", "information", "What flows through the bridge", verified=False),
+            _v("иркенлек", "irkenlek", "свобода", "freedom", "Constitutional freedom"),
+            _v("парламент", "parlament", "парламент", "parliament", "The seat of power"),
+            _v("сайлау", "saylau", "выборы", "election", "Democratic process"),
+            _v("хоҡуҡ", "xoquq", "право", "right (legal)", "Indigenous rights"),
+        ],
+        sentences=[
+            _s("Башҡортостан — беҙҙең ил", "Bashkortostan is our country",
+               "bash-qor-tos-TAN — beź-ŹENG IL", "X is our Y"),
+        ],
+        proverbs=[
+            _p("Халыҡ көсө — таш тишә", "The people's strength pierces stone",
+               "Сила народа — камень пробьёт", "xa-LIQ kö-SÖ — TASH ti-SHA", "sovereignty"),
         ],
     ))
 
@@ -1177,6 +1336,19 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("башы", "BA-shih", "вершина", "summit / head", "", peg_anchor="BASH = top, head, capital"),
             _v("ғиззәт", "ghiz-ZAT", "священный", "sacred", "", peg_anchor="Gizzard = gut-feeling of the sacred"),
             _v("нигеҙ", "ni-GEZ", "основание", "foundation / origin", "", peg_anchor="KNEES = the foundation of standing"),
+            _v("Ямантау", "Yamantaw", "Ямантау", "Yamantau (Bad Mountain)", "1,640m — highest peak in Southern Urals"),
+            _v("урман", "urman", "лес", "forest", "Forest surrounding the sacred summit"),
+            _v("ел", "yel", "ветер", "wind", "Wind on the summit path"),
+        ],
+        sentences=[
+            _s("Был тау", "This is a mountain",
+               "BIL TAU", "This is X", "No verb needed in equative sentences"),
+            _s("Һыу таудан килә", "Water comes from the mountain",
+               "HIW tau-DAN ki-LA", "X comes from Y", "Ablative case: -дан/-тан for source"),
+        ],
+        proverbs=[
+            _p("Һыу — тереклек сишмәһе", "Water is the spring of life",
+               "Вода — источник жизни", "HIW — te-rek-LEK shish-ma-HE", "nature"),
         ],
     ))
 
@@ -1205,6 +1377,9 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("ут", "OOT", "огонь", "fire", "", peg_anchor="OOT = foot near fire"),
             _v("ҡала", "qa-LA", "город", "city", "", peg_anchor="QA-LA = HOLLA at the city"),
             _v("эш", "ESH", "труд / работа", "work / labor", "", peg_anchor="ESH = ETCH in metal"),
+            _v("болат", "bolat", "сталь", "steel", "Beloretsk steel works"),
+            _v("оҫта", "osta", "мастер", "craftsman/master", "Master smiths of Beloretsk"),
+            _v("завод", "zavod", "завод", "factory/plant", "Beloretsk Metallurgical Plant"),
         ],
     ))
 
@@ -1232,6 +1407,10 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("ер", "YER", "земля / место", "earth / place", "", peg_anchor="YER = YEAR in the earth"),
             _v("ҡыуыш", "qih-WUSH", "пещера", "cave / shelter", "", peg_anchor="QUIVISH = quivering in a cave"),
             _v("халыҡ", "ha-LIQ", "народ", "people / nation", "", peg_anchor="HALEEK = the people call out"),
+            _v("Торатау", "Torataw", "Торатау", "Toratau (sacred shihan)", "Ancient coral reef, sacred mountain"),
+            _v("Ҡоштау", "Qoştaw", "Куштау", "Kushtau (twin mountain)", "Eco-protest site 2020"),
+            _v("шиһан", "şihan", "шихан", "shihan (isolated hill)", "380-million-year-old coral reefs"),
+            _v("диңгеҙ", "diŋgeź", "море", "sea", "Ancient sea that formed the shihans"),
         ],
     ))
 
@@ -1264,6 +1443,16 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("яҡын", "ya-QIN", "близкий", "close / near / dear", "", peg_anchor="YAQ-IN = aching closeness"),
             _v("ағыу", "a-GHEW", "течь", "to flow", "", peg_anchor="AGEW = always flowing onward"),
             _v("Өфө", "OH-foh", "Уфа", "Ufa (city name)", "", peg_anchor="OHFOH = the breath of the city"),
+            _v("килә", "ki-LA", "приходит", "comes/is coming", "", peg_anchor="KEELA = keen arrival"),
+            _v("барам", "ba-RAM", "я иду", "I go", "", peg_anchor="BARAM = I go barreling forward"),
+            _v("күрәм", "kü-RAM", "я вижу", "I see", "", peg_anchor="KURAM = cure for blindness"),
+            _v("мин", "MIN", "я", "I", "", peg_anchor="MIN = minimum of self, beginning of speech"),
+        ],
+        sentences=[
+            _s("Мин Өфөгә барам", "I am going to Ufa",
+               "MIN ö-fö-GA ba-RAM", "I am going to X", "Dative case: -ға/-гә for destination"),
+            _s("Ағиҙел — беҙҙең йылға", "Agidel is our river",
+               "a-ği-ZEL — beź-ŹENG yıl-GA", "X is our Y"),
         ],
     ))
 
@@ -1292,6 +1481,8 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("тартыу", "tar-TIW", "притяжение / тяга", "pull / draw / attraction", "", peg_anchor="TARTIYOO = tartan pulls you in"),
             _v("аға", "a-GHA", "старший брат", "elder brother", "", peg_anchor="AGA = the AGA Khan, an elder"),
             _v("балыҡ", "ba-LIQ", "рыба", "fish", "", peg_anchor="BALIQ = belly of a large fish"),
+            _v("нәҫел", "näsel", "поколение / род", "generation / lineage", "Ancestral lineage along the river"),
+            _v("тереклек", "tereklek", "жизнь / бытие", "life / existence", "Life sustained by the river"),
         ],
     ))
 
@@ -1321,6 +1512,15 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("юл", "YOOL", "дорога / путь", "road / journey", "", peg_anchor="YOOL = YULE = the journey ends"),
             _v("ирек", "i-REK", "свобода", "freedom", "", peg_anchor="IREK = free as a river to the sea"),
             _v("хуш", "HOOSH", "прощай", "farewell", "", peg_anchor="HOOSH = whoosh of departing water"),
+            _v("мираҫ", "miraś", "наследие", "legacy/heritage", "The river carries the legacy forward"),
+            _v("мәңге", "mäŋge", "вечность", "eternity", "Eternal flow toward the Volga"),
+        ],
+        proverbs=[
+            _p("Кешеләр тәндәре менән түгел, ә изге эштәре менән мәңге йәшәйҙәр",
+               "People live forever not through their bodies, but through their good deeds",
+               "Люди живут вечно не телом, а добрыми делами",
+               "ke-she-LAR tän-dä-RE me-NÄN tü-GEL, ä iz-GE eş-tä-RE me-NÄN mäŋ-GE yä-şäy-ŹAR",
+               "legacy"),
         ],
     ))
 

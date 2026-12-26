@@ -7,6 +7,22 @@ export interface VocabularyWord {
   verified: boolean;
 }
 
+export interface Sentence {
+  bashkir: string;
+  english: string;
+  phonetic?: string;
+  pattern?: string;
+  grammarNote?: string;
+}
+
+export interface Proverb {
+  bashkir: string;
+  english: string;
+  russian?: string;
+  phonetic?: string;
+  theme?: string;
+}
+
 export interface Station {
   id: string;
   name: string;
@@ -18,6 +34,8 @@ export interface Station {
   layer: "ufa_city" | "belaya_river";
   scene?: string;
   vocabulary: VocabularyWord[];
+  sentences?: Sentence[];
+  proverbs?: Proverb[];
   parentId?: string;
   peg?: string;
   pegWord?: string;

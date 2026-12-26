@@ -14,7 +14,8 @@ from .content_scraper import ContentScraper, get_content_scraper, DifficultyLeve
 from .subtitle_service import SubtitleService, SubtitleFormat, get_subtitle_service, transcribe_to_subtitles
 from .memory_palace_ufa import (
     MemoryPalaceUfa, Station, VocabularyWord, KnightLabSlide,
-    HearthConnection, get_default_palace, CROSS_STATION_WORDS,
+    HearthConnection, Sentence, Proverb,
+    get_default_palace, CROSS_STATION_WORDS,
 )
 
 __all__ = [
@@ -57,6 +58,8 @@ __all__ = [
     'VocabularyWord',
     'KnightLabSlide',
     'HearthConnection',
+    'Sentence',
+    'Proverb',
     'get_default_palace',
     'CROSS_STATION_WORDS',
 ]

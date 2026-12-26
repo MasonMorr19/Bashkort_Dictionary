@@ -13,7 +13,8 @@ from .ocr_service import OCRService, get_ocr_service, scan_text_from_image
 from .content_scraper import ContentScraper, get_content_scraper, DifficultyLevel, ReadingText
 from .subtitle_service import SubtitleService, SubtitleFormat, get_subtitle_service, transcribe_to_subtitles
 from .memory_palace_ufa import (
-    MemoryPalaceUfa, Station, VocabularyWord, KnightLabSlide, get_default_palace
+    MemoryPalaceUfa, Station, VocabularyWord, KnightLabSlide,
+    HearthConnection, get_default_palace, CROSS_STATION_WORDS,
 )
 
 __all__ = [
@@ -50,10 +51,12 @@ __all__ = [
     'SubtitleFormat',
     'get_subtitle_service',
     'transcribe_to_subtitles',
-    # Memory Palace — Ufa Layer
+    # Memory Palace — Ufa & Belaya River Layers
     'MemoryPalaceUfa',
     'Station',
     'VocabularyWord',
     'KnightLabSlide',
+    'HearthConnection',
     'get_default_palace',
+    'CROSS_STATION_WORDS',
 ]

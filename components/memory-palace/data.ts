@@ -256,7 +256,6 @@ const stations: Station[] = [
       { bashkir: "иркенлек", transliteration: "irkenlek", russian: "свобода", english: "freedom", mnemonic: "Constitutional freedom", verified: true },
       { bashkir: "парламент", transliteration: "parlament", russian: "парламент", english: "parliament", mnemonic: "The seat of power", verified: true },
       { bashkir: "сайлау", transliteration: "saylau", russian: "выборы", english: "election", mnemonic: "Democratic process", verified: true },
-      { bashkir: "хоҡуҡ", transliteration: "xoquq", russian: "право", english: "right (legal)", mnemonic: "Indigenous rights", verified: true },
     ],
     sentences: [
       { bashkir: "Башҡортостан — беҙҙең ил", english: "Bashkortostan is our country", phonetic: "bash-qor-tos-TAN — beź-ŹENG IL", pattern: "X is our Y" },
@@ -289,7 +288,7 @@ const stations: Station[] = [
     layer: "ufa_city",
     scene: "Twin minarets shaped like ләлә (tulips), 53 meters tall. 1,000 worshippers inside. During ураҙа (Ramadan), the ифтар (fast-breaking) here is simultaneously Muslim and Bashkir. The ҙикер (dhikr) at Ural Batyr's grave merges Islamic remembrance with indigenous landscape.",
     vocabulary: [
-      { bashkir: "мәсет", transliteration: "mäset", russian: "мечеть", english: "mosque", mnemonic: "The mosque itself", verified: false },
+      { bashkir: "мәсет", transliteration: "mäset", russian: "мечеть", english: "mosque", mnemonic: "The mosque itself; Sacred architecture", verified: false },
       { bashkir: "намаҙ", transliteration: "namaź", russian: "намаз", english: "prayer (salah)", mnemonic: "Five daily prayers", verified: true },
       { bashkir: "Алла", transliteration: "Alla", russian: "Аллах", english: "God (Allah)", mnemonic: "Murshid's quote", verified: true },
       { bashkir: "иман", transliteration: "iman", russian: "вера", english: "faith", mnemonic: "Inner conviction", verified: false },
@@ -302,7 +301,6 @@ const stations: Station[] = [
       { bashkir: "ләлә", transliteration: "lälä", russian: "тюльпан", english: "tulip", mnemonic: "Tulip-shaped minarets", verified: true },
       { bashkir: "ғибәҙәт", transliteration: "ğibäźät", russian: "поклонение", english: "worship", mnemonic: "Act of worship", verified: false },
       { bashkir: "Тәңре", transliteration: "Täŋre", russian: "Тенгри", english: "Tengri (sky god)", mnemonic: "Pre-Islamic Turkic sky deity", verified: true },
-      { bashkir: "мәсет", transliteration: "mäset", russian: "мечеть", english: "mosque", mnemonic: "Sacred architecture", verified: false },
     ],
   },
   {
@@ -517,15 +515,13 @@ const stations: Station[] = [
 ];
 
 const bridgeWords: BridgeWord[] = [
-  { bashkir: "ҡош", transliteration: "qoş", english: "bird", stations: ["seven_girls_fountain", "ufa_arena", "museum_archaeology"] },
+  { bashkir: "ҡош", transliteration: "qoş", english: "bird", stations: ["seven_girls_fountain", "ufa_arena"] },
   { bashkir: "батыр", transliteration: "batır", english: "hero", stations: ["seven_girls_fountain", "ufa_arena", "salavat_yulaev_monument"] },
-  { bashkir: "ер", transliteration: "yer", english: "earth/land", stations: ["salavat_yulaev_monument", "lala_tulpan_mosque", "belaya_sterlitamak"] },
-  { bashkir: "тел", transliteration: "tel", english: "language", stations: ["national_museum", "congress_hall"] },
+  { bashkir: "ер", transliteration: "yer", english: "earth/land", stations: ["salavat_yulaev_monument", "belaya_sterlitamak"] },
   { bashkir: "һүҙ", transliteration: "hüź", english: "word", stations: ["national_museum", "congress_hall"] },
   { bashkir: "ирек", transliteration: "irek", english: "freedom", stations: ["seven_girls_fountain", "salavat_yulaev_monument", "belaya_kama"] },
-  { bashkir: "халыҡ", transliteration: "xalıq", english: "people/nation", stations: ["salavat_yulaev_monument", "ufa_arena", "belaya_sterlitamak"] },
+  { bashkir: "халыҡ", transliteration: "xalıq", english: "people/nation", stations: ["salavat_yulaev_monument", "belaya_sterlitamak"] },
   { bashkir: "дуҫ", transliteration: "duś", english: "friend", stations: ["oufa_america", "monument_druzhby"] },
-  { bashkir: "бал", transliteration: "bal", english: "honey", stations: ["barakat_restaurant", "national_museum"] },
   { bashkir: "Ағиҙел", transliteration: "Ağiźel", english: "Belaya River", stations: ["salavat_yulaev_monument", "monument_druzhby"] },
   { bashkir: "тимер", transliteration: "timer", english: "iron/steel", stations: ["ufa_arena", "museum_archaeology", "belaya_beloretsk"] },
 ];
@@ -538,3 +534,4 @@ export const defaultPalaceData: PalaceData = {
     belaya_river: ["belaya_iremel", "belaya_beloretsk", "belaya_sterlitamak", "belaya_ufa", "belaya_birsk", "belaya_kama"],
   },
 };
+

@@ -106,7 +106,7 @@ class VocabularyWord:
     russian: str = ""
     english: str = ""
     mnemonic: str = ""
-    verified: bool = True
+    verified: bool = False
     peg_anchor: str = ""
 
     def to_dict(self) -> Dict:
@@ -130,7 +130,7 @@ class VocabularyWord:
             russian=data.get("russian", ""),
             english=data.get("english", ""),
             mnemonic=data.get("mnemonic", ""),
-            verified=data.get("verified", True),
+            verified=data.get("verified") is True,
             peg_anchor=data.get("peg_anchor", ""),
         )
 
@@ -347,23 +347,19 @@ class Station:
 
 CROSS_STATION_WORDS: List[Dict] = [
     {"bashkir": "ҡош", "transliteration": "qoş", "english": "bird",
-     "stations": ["seven_girls_fountain", "ufa_arena", "museum_archaeology"]},
+     "stations": ["seven_girls_fountain", "ufa_arena"]},
     {"bashkir": "батыр", "transliteration": "batır", "english": "hero",
      "stations": ["seven_girls_fountain", "ufa_arena", "salavat_yulaev_monument"]},
     {"bashkir": "ер", "transliteration": "yer", "english": "earth/land",
-     "stations": ["salavat_yulaev_monument", "lala_tulpan_mosque", "belaya_sterlitamak"]},
-    {"bashkir": "тел", "transliteration": "tel", "english": "language",
-     "stations": ["national_museum", "congress_hall"]},
+     "stations": ["salavat_yulaev_monument", "belaya_sterlitamak"]},
     {"bashkir": "һүҙ", "transliteration": "hüź", "english": "word",
      "stations": ["national_museum", "congress_hall"]},
     {"bashkir": "ирек", "transliteration": "irek", "english": "freedom",
      "stations": ["seven_girls_fountain", "salavat_yulaev_monument", "belaya_kama"]},
     {"bashkir": "халыҡ", "transliteration": "xalıq", "english": "people/nation",
-     "stations": ["salavat_yulaev_monument", "ufa_arena", "belaya_sterlitamak"]},
+     "stations": ["salavat_yulaev_monument", "belaya_sterlitamak"]},
     {"bashkir": "дуҫ", "transliteration": "duś", "english": "friend",
      "stations": ["oufa_america", "monument_druzhby"]},
-    {"bashkir": "бал", "transliteration": "bal", "english": "honey",
-     "stations": ["barakat_restaurant", "national_museum"]},
     {"bashkir": "Ағиҙел", "transliteration": "Ağiźel", "english": "Belaya River",
      "stations": ["salavat_yulaev_monument", "monument_druzhby"]},
     {"bashkir": "тимер", "transliteration": "timer", "english": "iron/steel",
@@ -430,7 +426,7 @@ class MemoryPalaceUfa:
         russian_word: str = "",
         english_word: str = "",
         mnemonic: str = "",
-        verified: bool = True,
+        verified: bool = False,
     ) -> bool:
         """Attach a new vocabulary word to a station. Returns True on success."""
         station = self.get_station_by_name(station_name)
@@ -557,6 +553,8 @@ class MemoryPalaceUfa:
             start_station: English name or id to begin from.
             layer: 'ufa_city', 'belaya_river', or 'both'.
         """
+        if layer not in ("ufa_city", "belaya_river", "both"):
+            raise ValueError(f"Unknown palace layer: {layer}")
         lines: List[str] = []
         lines.append("=" * 72)
         lines.append("  MEMORY PALACE — Nested Hearth Architecture")
@@ -579,13 +577,14 @@ class MemoryPalaceUfa:
             lines.append("-" * 72)
             lines.extend(self._walk_layer("belaya_river", start_station))
 
-        # Stats footer
-        stats = self.palace_stats()
+        # Count the selected route, not unrelated layers.
+        visited = [s for s in self.stations if layer == "both" or s.layer == layer]
+        vocabulary = [w for s in visited for w in s.vocabulary_words]
         lines.append("")
         lines.append("=" * 72)
-        lines.append(f"  Stations visited: {stats['total_stations']}  |  "
-                      f"Vocabulary: {stats['total_vocabulary']}  |  "
-                      f"Unverified: {stats['unverified_words']}")
+        lines.append(f"  Stations in route: {len(visited)}  |  "
+                      f"Vocabulary: {len(vocabulary)}  |  "
+                      f"Unverified: {sum(not w.verified for w in vocabulary)}")
         lines.append("=" * 72)
 
         text = "\n".join(lines)
@@ -1204,7 +1203,7 @@ def _build_default_palace() -> MemoryPalaceUfa:
             "with indigenous landscape."
         ),
         vocabulary_words=[
-            _v("мәсет", "mäset", "мечеть", "mosque", "The mosque itself", verified=False),
+            _v("мәсет", "mäset", "мечеть", "mosque", "The mosque itself; Sacred architecture", verified=False),
             _v("намаҙ", "namaź", "намаз", "prayer (salah)", "Five daily prayers"),
             _v("Алла", "Alla", "Аллах", "God (Allah)", "Murshid's quote"),
             _v("иман", "iman", "вера", "faith", "Inner conviction", verified=False),
@@ -1217,7 +1216,6 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("ләлә", "lälä", "тюльпан", "tulip", "Tulip-shaped minarets"),
             _v("ғибәҙәт", "ğibäźät", "поклонение", "worship", "Act of worship", verified=False),
             _v("Тәңре", "Täŋre", "Тенгри", "Tengri (sky god)", "Pre-Islamic Turkic sky deity"),
-            _v("мәсет", "mäset", "мечеть", "mosque", "Sacred architecture", verified=False),
         ],
     ))
 
@@ -1294,7 +1292,6 @@ def _build_default_palace() -> MemoryPalaceUfa:
             _v("иркенлек", "irkenlek", "свобода", "freedom", "Constitutional freedom"),
             _v("парламент", "parlament", "парламент", "parliament", "The seat of power"),
             _v("сайлау", "saylau", "выборы", "election", "Democratic process"),
-            _v("хоҡуҡ", "xoquq", "право", "right (legal)", "Indigenous rights"),
         ],
         sentences=[
             _s("Башҡортостан — беҙҙең ил", "Bashkortostan is our country",
@@ -1539,3 +1536,4 @@ def _build_default_palace() -> MemoryPalaceUfa:
 def get_default_palace() -> MemoryPalaceUfa:
     """Return the pre-populated palace with both Ufa city and Belaya River layers."""
     return _build_default_palace()
+

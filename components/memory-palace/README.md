@@ -122,3 +122,10 @@ const myPalace: PalaceData = {
 Each component is self-contained and accepts a `PalaceTheme` for styling. You can use `StationMap` alone as a geographic plotter, `StationCard` as a vocabulary flashcard, or `BridgeWords` as a cross-reference panel.
 
 The design tokens (colors, fonts, spacing) match the Space Grotesk + Inter font pairing used across the Knowledge Bridge project.
+
+
+## Data snapshot and review boundary
+
+This snapshot has 18 stations, 204 station-vocabulary rows (160 existing source-tagged `verified`, 44 explicitly needing review), and nine cross-station bridge words linked only to stations that actually contain the word. Existing verification tags are inherited from project data; they are not evidence of a new fluent-speaker review. New Python entries or imports without an explicit verification flag remain unverified.
+
+The following additional study links are proposed, not present vocabulary records: ҡош at Archaeology Museum; ер at Lala Tulpan Mosque; тел at Congress Hall; халыҡ at Ufa Arena; бал at National Museum. Add the actual source-reviewed vocabulary to each station before listing these as active bridge words. In particular, тел and бал currently occur at only one station each.
